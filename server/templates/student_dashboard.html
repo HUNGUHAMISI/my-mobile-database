@@ -1,0 +1,168 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Student Dashboard</h1>
+            <p>Welcome to your Student Portal.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('student_logout') }}">
+
+            <input
+                type="hidden"
+                name="_csrf"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="btn btn-danger">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+
+        <div class="welcome-icon">🎓</div>
+
+        <div>
+            <h2>Welcome, {{ student.full_name }}!</h2>
+
+            <p>
+                You are successfully logged in to your
+                student account.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Student Information -->
+    <div class="student-information">
+
+        <h2>My Academic Information</h2>
+
+        <p class="section-description">
+            Your registered academic information.
+        </p>
+
+        <div class="information-grid">
+
+            <div class="information-card">
+                <span class="information-label">
+                    Full Name
+                </span>
+
+                <strong>
+                    {{ student.full_name }}
+                </strong>
+            </div>
+
+
+            <div class="information-card">
+                <span class="information-label">
+                    Student Number
+                </span>
+
+                <strong>
+                    {{ student.student_no }}
+                </strong>
+            </div>
+
+
+            <div class="information-card">
+                <span class="information-label">
+                    Email Address
+                </span>
+
+                <strong>
+                    {{ student.email or "Not provided" }}
+                </strong>
+            </div>
+
+
+            <div class="information-card">
+                <span class="information-label">
+                    Phone Number
+                </span>
+
+                <strong>
+                    {{ student.phone or "Not provided" }}
+                </strong>
+            </div>
+
+
+            <div class="information-card">
+                <span class="information-label">
+                    Programme
+                </span>
+
+                <strong>
+                    {{ student.programme }}
+                </strong>
+            </div>
+
+
+            <div class="information-card">
+                <span class="information-label">
+                    Year of Study
+                </span>
+
+                <strong>
+                    {{ student.year_of_study or "Not provided" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Account Status -->
+    <div class="account-status">
+
+        <div>
+            <h3>Account Status</h3>
+
+            <p>
+                Your student portal account is active.
+            </p>
+        </div>
+
+        <span class="status-badge">
+            ACTIVE
+        </span>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div class="dashboard-footer">
+
+        <p>
+            Student Management System &copy; {{ current_year }}
+        </p>
+
+        <p>
+            Secure Student Portal
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · StudentDB{% endblock %}
+{% block content %}
+<div class="form-card">
+  <a class="back-link" href="{{ url_for('index') }}">← Back to records</a>
+  <div class="eyebrow">STUDENT INFORMATION</div><h1>{{ page_title }}</h1>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Student number *<input name="student_no" required maxlength="30" value="{{ student.student_no if student else '' }}" placeholder="e.g. BCS/2026/001"></label>
+    <label>Full name *<input name="full_name" required maxlength="100" value="{{ student.full_name if student else '' }}" placeholder="Student full name"></label>
+    <label>Email address<input type="email" name="email" maxlength="120" value="{{ student.email if student else '' }}" placeholder="name@example.com"></label>
+    <label>Phone number<input name="phone" maxlength="30" value="{{ student.phone if student else '' }}" placeholder="+255…"></label>
+    <label>Programme *<input name="programme" required maxlength="100" value="{{ student.programme if student else '' }}" placeholder="e.g. Bachelor of Computer Science"></label>
+    <label>Year of study<select name="year_of_study"><option value="">Select year</option>{% for y in range(1,7) %}<option value="{{ y }}" {% if student and student.year_of_study == y|string %}selected{% endif %}>Year {{ y }}</option>{% endfor %}</select></label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save student</button><a class="btn btn-outline" href="{{ url_for('index') }}">Cancel</a></div>
+  </form>
+  <p class="hint">Fields marked * are required. Only collect information needed for your institution's legitimate student-management purpose.</p>
+</div>
+{% endblock %}

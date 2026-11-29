@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin login · StudentDB{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="eyebrow">STUDENT MANAGEMENT</div>
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in to manage student records.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username<input name="username" autocomplete="username" required maxlength="60"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary full" type="submit">Sign in</button>
+  </form>
+  <p class="hint">The administrator account is configured through environment variables. See README.md.</p>
+</section>
+{% endblock %}

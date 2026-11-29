@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · StudentDB{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">ADMIN OVERVIEW</div>
+    <h1>Student dashboard</h1>
+    <p class="muted">Monitor student records, programmes and study years.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('new_student') }}">＋ Add student</a>
+</div>
+
+<section class="stats">
+  <div class="stat"><span>Total students</span><strong>{{ total }}</strong></div>
+  <div class="stat"><span>Total programmes</span><strong>{{ total_programmes }}</strong></div>
+  <div class="stat"><span>Database</span><strong class="status">Connected</strong></div>
+</section>
+
+<div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0">
+  <input id="studentSearch" type="search" placeholder="Search name, number, programme…" aria-label="Search students">
+  <a class="btn btn-outline" href="{{ url_for('export_csv') }}">Export CSV</a>
+</div>
+
+<section class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+  <div class="stat">
+    <h3>Students by programme</h3>
+    <canvas id="programmeChart" aria-label="Students by programme chart"></canvas>
+  </div>
+  <div class="stat">
+    <h3>Students by year</h3>
+    <canvas id="yearChart" aria-label="Students by year chart"></canvas>
+  </div>
+</section>
+
+<section class="stat" style="margin-top:18px">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+    <div><h2>PDF student report</h2><p class="muted">Download all records or filter by programme and year.</p></div>
+  </div>
+  <form method="get" action="{{ url_for('students_pdf_report') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+    <label>Programme
+      <select name="programme">
+        <option value="">All programmes</option>
+        {% for p in programmes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Year of study
+      <select name="year">
+        <option value="">All years</option>
+        {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Download PDF</button>
+  </form>
+</section>
+
+<section class="stat" style="margin-top:18px">
+  <h2>Recently added students</h2>
+  {% if recent_students %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Student number</th><th>Programme</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for s in recent_students %}
+      <tr>
+        <td>{{ s.full_name }}</td><td>{{ s.student_no }}</td><td>{{ s.programme }}</td>
+        <td>{{ (s.created_at or '')[:10] or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted">No student records have been added yet.</p>{% endif %}
+</section>
+
+<section class="stat" style="margin-top:18px">
+  <h2>Student records</h2>
+  <div class="table-wrap">
+    <table id="studentTable">
+      <thead><tr><th>Student</th><th>Student number</th><th>Programme</th><th>Year</th><th>Contact</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+        <tr>
+          <td data-label="Student"><strong>{{ s.full_name }}</strong><small>{{ s.email or "No email" }}</small></td>
+          <td data-label="Student number">{{ s.student_no }}</td>
+          <td data-label="Programme">{{ s.programme }}</td>
+          <td data-label="Year">{{ s.year_of_study or "—" }}</td>
+          <td data-label="Contact">{{ s.phone or "—" }}</td>
+          <td data-label="Actions" class="actions">
+            <a href="{{ url_for('edit_student', student_id=s.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_student', student_id=s.id) }}" onsubmit="return confirm('Delete this student record?')">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="link-danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No student records yet. Select “Add student” to create the first record.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const programmeLabels = {{ programme_labels|tojson }};
+  const programmeValues = {{ programme_values|tojson }};
+  const yearLabels = {{ year_labels|tojson }};
+  const yearValues = {{ year_values|tojson }};
+
+  if (window.Chart) {
+    new Chart(document.getElementById("programmeChart"), {
+      type: "bar",
+      data: { labels: programmeLabels, datasets: [{ label: "Students", data: programmeValues }] },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    new Chart(document.getElementById("yearChart"), {
+      type: "doughnut",
+      data: { labels: yearLabels, datasets: [{ label: "Students", data: yearValues }] },
+      options: { responsive: true }
+    });
+  }
+
+  const searchInput = document.getElementById("studentSearch");
+  searchInput.addEventListener("input", function () {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll("#studentTable tbody tr").forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(term) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}
