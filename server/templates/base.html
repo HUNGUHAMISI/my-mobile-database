@@ -1,4 +1,3 @@
-```html
 <!doctype html>
 <html lang="en">
 
@@ -22,6 +21,30 @@
 </head>
 
 <body>
+
+<!-- Navigation Progress -->
+<div id="navigation-progress"></div>
+
+<!-- Professional Page Loader -->
+<div
+    id="page-loader"
+    role="status"
+    aria-live="polite"
+    aria-label="Loading page"
+>
+
+    <div class="loader-spinner"></div>
+
+    <div class="loader-brand">
+        Student<span>DB</span>
+    </div>
+
+    <div class="loader-message">
+        Loading StudentDB...
+    </div>
+
+</div>
+
 
 <header class="topbar">
 
@@ -118,7 +141,130 @@
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 
-</body>
+<script>
 
+/* ==========================================
+   STUDENTDB LOADING CONTROLLER
+   ========================================== */
+
+(function () {
+
+    const loader = document.getElementById("page-loader");
+    const progress = document.getElementById("navigation-progress");
+
+    let navigationStarted = false;
+
+    function showLoader(message) {
+
+        if (navigationStarted) return;
+
+        navigationStarted = true;
+
+        const messageElement = loader.querySelector(".loader-message");
+
+        if (messageElement && message) {
+            messageElement.textContent = message;
+        }
+
+        loader.classList.add("active");
+        progress.classList.add("active");
+        progress.style.width = "75%";
+    }
+
+    function hideLoader() {
+
+        navigationStarted = false;
+
+        loader.classList.remove("active");
+        progress.classList.remove("active");
+        progress.style.width = "0%";
+
+    }
+
+    // Detect page navigation
+
+    document.addEventListener("click", function (event) {
+
+        const link = event.target.closest("a");
+
+        if (!link) return;
+
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.metaKey ||
+            link.target === "_blank" ||
+            link.hasAttribute("download")
+        ) {
+            return;
+        }
+
+        const destination = new URL(link.href, window.location.href);
+
+        if (
+            destination.origin !== window.location.origin ||
+            destination.href === window.location.href ||
+            destination.hash && destination.pathname === window.location.pathname
+        ) {
+            return;
+        }
+
+        showLoader("Loading StudentDB...");
+
+    });
+
+    // Detect form submissions
+
+    document.addEventListener("submit", function (event) {
+
+        const form = event.target;
+
+        if (form.dataset.loadingSubmitted === "true") {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.loadingSubmitted = "true";
+
+        showLoader("Processing your request...");
+
+        const submitButtons = form.querySelectorAll(
+            'button[type="submit"], input[type="submit"], button:not([type])'
+        );
+
+        submitButtons.forEach(function (button) {
+
+            if (button.tagName === "BUTTON") {
+
+                button.dataset.originalText = button.textContent;
+                button.textContent = "Processing...";
+
+            } else {
+
+                button.dataset.originalText = button.value;
+                button.value = "Processing...";
+
+            }
+
+            button.classList.add("is-loading");
+            button.disabled = true;
+
+        });
+
+    });
+
+    // Restore loader when browser returns from cache
+
+    window.addEventListener("pageshow", function () {
+        hideLoader();
+    });
+
+})();
+
+</script>
+
+</body>
 </html>
-```
