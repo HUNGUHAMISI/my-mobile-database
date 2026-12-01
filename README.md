@@ -1,85 +1,218 @@
-# My Mobile Database — Student Management
+# StudentDB
+### Mobile Student Database Management System
 
-A mobile-first student records portal built with **Python + Flask + ZODB**, with an **Android Java WebView** wrapper. The same responsive web interface works on mobile browsers and inside the Android app.
+**Version:** 1.0.0  
+**Platform:** Android  
+**Project Type:** Mobile-Oriented Student Database Management System  
+**Backend Hosting:** Railway
 
-## Features
-- Admin login (password hash stored in environment configuration, not in source code).
-- Responsive dashboard and student list.
-- Add, edit, delete and search student records.
-- CSV export.
-- ZODB persistent file database (`server/data.fs` is created automatically).
-- JSON endpoint (`/api/students`) protected by admin login.
-- Health endpoint (`/health`) for deployment checks.
-- Android WebView starter project.
-- CSRF checks on form submissions and secure cookie options for HTTPS deployments.
+---
 
-## Project structure
+## 1. Project Overview
+
+StudentDB is a mobile-oriented Student Database Management System designed to simplify student information management through an Android application.
+
+The system provides a centralized platform where authorized administrators can manage student records, programmes and academic information, while students can access the system through their accounts.
+
+StudentDB uses an Android WebView application connected to a remotely hosted Flask backend.
+
+## 2. Project Objectives
+
+The main objectives of StudentDB are:
+
+- To simplify student information management.
+- To provide secure student and administrator authentication.
+- To provide centralized access to student records.
+- To support mobile access to student information.
+- To improve accessibility and efficiency in database management.
+
+## 3. Main Features
+
+### Student Features
+- Student login.
+- Student dashboard.
+- Access to available student information.
+- Mobile-friendly navigation.
+
+### Administrator Features
+- Administrator authentication.
+- Admin dashboard.
+- Student record management.
+- Programme management.
+- Student database overview.
+- Administrative navigation.
+
+### System Features
+- Android application support.
+- WebView integration.
+- Remote backend communication.
+- Persistent database storage.
+- Responsive user interface.
+- Centralized database management.
+
+## 4. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python |
+| Backend Framework | Flask |
+| Database | ZODB |
+| Frontend | HTML5 |
+| Styling | CSS3 |
+| Client-side functionality | JavaScript |
+| Android Application | Android WebView |
+| Android Development | Android Studio |
+| Programming Language | Java |
+| Hosting | Railway |
+| Version Control | Git and GitHub |
+
+## 5. System Architecture
+
+StudentDB uses a client-server architecture.
+
+The Android application communicates with the remotely hosted Flask backend through HTTPS.
+
 ```text
-my-mobile-database/
-├── server/
-│   ├── app.py
-│   ├── database.py
-│   ├── requirements.txt
-│   ├── .env.example
-│   ├── Dockerfile
-│   ├── Procfile
-│   ├── static/{style.css,app.js}
-│   └── templates/{base.html,login.html,index.html,student_form.html}
-└── mobile-app/
-    ├── settings.gradle
-    ├── build.gradle
-    ├── app/build.gradle
-    └── app/src/main/...
+       ANDROID DEVICE
+             |
+             |
+       StudentDB App
+             |
+             |
+         WebView
+             |
+             |
+       HTTPS Connection
+             |
+             |
+      RAILWAY PLATFORM
+             |
+             |
+        Flask Backend
+             |
+             |
+        ZODB Database
+             |
+             |
+      Student Information
 ```
 
-## 1. Run the Flask server locally (Windows PowerShell)
-```powershell
-cd my-mobile-database\server
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-Create a password hash:
-```powershell
-py -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('Choose-A-Strong-Password'))"
-```
-Copy `server/.env.example` to `server/.env`, then set `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, and a long random `SECRET_KEY`. PowerShell does not automatically load `.env`; set variables in the current terminal, for example:
-```powershell
-$env:ADMIN_USERNAME="admin"
-$env:ADMIN_PASSWORD_HASH="PASTE_HASH_HERE"
-$env:SECRET_KEY="replace-with-a-long-random-secret"
-$env:COOKIE_SECURE="false"
-py app.py
-```
-Open `http://127.0.0.1:5000`. The app refuses login until a password hash is configured.
+## 6. Android Application
 
-## 2. Access from a phone on the same Wi-Fi
-Find the computer's private IPv4 address using `ipconfig`, then open `http://COMPUTER-IP:5000` on the phone. Allow Python through the Windows firewall only on a trusted private network. This is for local testing only; do not send real student records over plain HTTP.
+The Android application provides a mobile interface for accessing StudentDB.
 
-## 3. Online deployment
-Deploy the `server` folder to a Python host that supports persistent disk storage. Configure:
-- `SECRET_KEY`: long random secret.
-- `ADMIN_USERNAME`: administrator username.
-- `ADMIN_PASSWORD_HASH`: Werkzeug hash generated above.
-- `COOKIE_SECURE=true` when HTTPS is enabled.
-- `ZODB_FILE`: path on the host's persistent disk, e.g. `/persistent-data/data.fs`.
-- `PORT`: normally supplied by the host.
+Main Android components include:
 
-Use the included Dockerfile or Procfile as a starting point. Attach a persistent volume to `/persistent-data`. Keep **one Gunicorn worker** for this single-file ZODB configuration; do not run multiple app instances/workers against the same `data.fs`. Back up the ZODB file regularly and test restore procedures. For larger multi-user deployments, migrate to a server database such as PostgreSQL.
+- MainActivity.java
+- activity_main.xml
+- AndroidManifest.xml
+- Android application resources.
+- Launcher application icon.
 
-## 4. Build Android APK
-See `mobile-app/README.md`. Android Studio and Android SDK are required. Set the real HTTPS server URL and allowed host in `MainActivity.java`, then use **Build > Build APK(s)**. The generated APK will be in `mobile-app/app/build/outputs/apk/debug/`. This source ZIP does not contain a compiled APK because the Android build toolchain is not available in this package-generation environment.
+The application connects to the hosted StudentDB backend using HTTPS.
 
-## 5. Important student-data safeguards
-- Use HTTPS for any online access.
-- Change all example secrets and configure a strong admin password.
-- Limit administrator access to authorized staff.
-- Collect only necessary student information; follow your institution's privacy and retention rules.
-- Back up data securely; never publish `data.fs`, `.env`, or password hashes.
-- The starter app is a foundation, not a full institutional student information system. Add roles, audit trails, backup automation and stronger operational monitoring before production use.
+## 7. Database Management
 
-## Troubleshooting
-- **Cannot log in:** check `ADMIN_USERNAME` and that `ADMIN_PASSWORD_HASH` is a valid Werkzeug hash.
-- **ZODB permission error:** ensure the process can write to the directory containing `data.fs`.
-- **Phone cannot connect on Wi-Fi:** ensure both devices share the same network, use the computer's LAN IP, and allow the Flask port through the private-network firewall.
-- **Android shows blank page:** verify the HTTPS URL, certificate, deployed server status, and allowed host in `MainActivity.java`.
+StudentDB uses ZODB as its database storage technology.
+
+Persistent database storage is configured using a Railway Volume.
+
+This allows database information to remain available after supported application restarts and deployments.
+
+## 8. Deployment
+
+The backend is hosted on Railway.
+
+Production backend:
+
+https://my-mobile-database-secretkey.up.railway.app
+
+The Android application communicates with this backend through its WebView interface.
+
+## 9. Installation
+
+### Android Installation
+
+1. Obtain the official StudentDB release APK.
+2. Transfer the APK to an Android device.
+3. Open the APK using the device file manager.
+4. Approve installation if Android requests permission.
+5. Complete installation.
+6. Open StudentDB.
+7. Connect to the internet.
+8. Access the login page.
+
+### Administrator Access
+
+Administrators must use their authorized administrator credentials.
+
+### Student Access
+
+Students must use their authorized student accounts.
+
+## 10. Testing and Verification
+
+StudentDB has successfully passed the following practical tests:
+
+| Test | Result |
+|---|---|
+| Debug APK generation | Successful |
+| Release APK generation | Successful |
+| APK signing validation | Successful |
+| Installation on first Android device | Successful |
+| Installation on second Android device | Successful |
+| Student authentication | Successful |
+| Administrator authentication | Successful |
+| Student dashboard | Successful |
+| Administrator dashboard | Successful |
+| Navigation | Successful |
+| Railway backend communication | Successful |
+| Database persistence verification | Successful |
+
+## 11. Security Considerations
+
+StudentDB uses HTTPS for communication between the Android application and the hosted backend.
+
+Important security recommendations:
+
+- Keep administrator credentials confidential.
+- Never publish passwords or secret environment variables.
+- Keep the Android release signing key secure.
+- Maintain a backup of the signing key.
+- Restrict access to administrative functions.
+- Maintain regular database backups.
+
+## 12. Project Version
+
+**Product Name:** StudentDB  
+**Version:** 1.0.0  
+**Release Type:** Initial Production Release  
+**Platform:** Android  
+**Status:** Successfully tested on two Android devices.
+
+## 13. Future Improvements
+
+Potential future development includes:
+
+- Advanced student search and filtering.
+- Student profile management.
+- Student academic reports.
+- Database export and import.
+- Improved administrative analytics.
+- Additional access-control features.
+- Automated database backup management.
+- Enhanced mobile notifications.
+
+## 14. Conclusion
+
+StudentDB provides a mobile-oriented approach to student database management.
+
+The successful integration of the Android WebView application, Flask backend and persistent ZODB storage establishes the foundation for a centralized student information management platform.
+
+The initial release has been successfully built, signed, installed and tested on two Android devices.
+
+---
+
+**StudentDB – Mobile Student Database Management System**
+
+*Manage. Access. Organize.*
