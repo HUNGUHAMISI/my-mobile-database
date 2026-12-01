@@ -1,0 +1,103 @@
+/* ==========================================
+   PROFESSIONAL LOADING SYSTEM
+   ========================================== */
+
+#page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(10, 15, 26, 0.96);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+#page-loader.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.loader-spinner {
+    width: 58px;
+    height: 58px;
+    border: 5px solid #1e293b;
+    border-top-color: #22d3ee;
+    border-right-color: #a3e635;
+    border-radius: 50%;
+    animation: loader-spin 0.8s linear infinite;
+}
+
+.loader-brand {
+    font-size: 23px;
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: -0.5px;
+}
+
+.loader-brand span {
+    color: #22d3ee;
+    text-shadow: 0 0 14px #22d3ee66;
+}
+
+.loader-message {
+    color: #94a3b8;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+@keyframes loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Top progress indicator */
+
+#navigation-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    z-index: 100000;
+    opacity: 0;
+    background: linear-gradient(90deg, #22d3ee, #a3e635);
+    box-shadow: 0 0 12px #22d3ee88;
+    transition: width 0.25s ease, opacity 0.2s ease;
+}
+
+#navigation-progress.active {
+    opacity: 1;
+}
+
+/* Loading buttons */
+
+.btn.is-loading {
+    opacity: 0.75;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.btn.is-loading::after {
+    content: "";
+    width: 13px;
+    height: 13px;
+    margin-left: 9px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: loader-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-spinner,
+    .btn.is-loading::after {
+        animation-duration: 2s;
+    }
+}
